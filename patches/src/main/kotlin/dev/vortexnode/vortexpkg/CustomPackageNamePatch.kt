@@ -1,10 +1,83 @@
 package dev.vortexnode.vortexpkg
 
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.patch.classDefForEach
+import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.resourcePatch
 import app.morphe.patcher.patch.stringOption
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMutable
+import com.android.tools.smali.dexlib2.AccessFlags
+import com.android.tools.smali.dexlib2.builder.MutableMethodImplementation
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
 import org.w3c.dom.Element
 
 private val PACKAGE_NAME_REGEX = Regex("^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$")
+private const val YT_SETTINGS_ACTIVITY = "Lcom/google/android/apps/youtube/app/settings/SettingsActivity;"
+
+private val fixMorpheSettingsIntentPatch = bytecodePatch(
+    description = "Rewrites app.morphe.* explicit intents in YouTube SettingsActivity to the active package name at runtime.",
+) {
+    execute {
+        classDefForEach { classDef ->
+            if (classDef.type != YT_SETTINGS_ACTIVITY) return@classDefForEach
+
+            val mutableClass = mutableClassDefBy(classDef)
+            val helperSmali = """
+                if-eqz p1, :vortex_done
+                invoke-virtual {p1}, Landroid/content/Intent;->getComponent()Landroid/content/ComponentName;
+                move-result-object v0
+                if-eqz v0, :vortex_done
+                invoke-virtual {v0}, Landroid/content/ComponentName;->getPackageName()Ljava/lang/String;
+                move-result-object v1
+                if-eqz v1, :vortex_done
+                const-string v2, "app.morphe.android.gms"
+                invoke-virtual {v1, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+                move-result v2
+                if-nez v2, :vortex_done
+                const-string v2, "app.morphe."
+                invoke-virtual {v1, v2}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+                move-result v1
+                if-eqz v1, :vortex_done
+                invoke-virtual {p0}, Landroid/content/Context;->getPackageName()Ljava/lang/String;
+                move-result-object v1
+                invoke-virtual {v0}, Landroid/content/ComponentName;->getClassName()Ljava/lang/String;
+                move-result-object v0
+                invoke-virtual {p1, v1, v0}, Landroid/content/Intent;->setClassName(Ljava/lang/String;Ljava/lang/String;)Landroid/content/Intent;
+                :vortex_done
+                return-void
+            """.trimIndent()
+
+            val helperMethod = ImmutableMethod(
+                mutableClass.type,
+                "vortexFixIntent",
+                listOf(
+                    ImmutableMethodParameter("Landroid/content/Context;", null, null),
+                    ImmutableMethodParameter("Landroid/content/Intent;", null, null),
+                ),
+                "V",
+                AccessFlags.PRIVATE.value or AccessFlags.STATIC.value,
+                null,
+                null,
+                MutableMethodImplementation(5),
+            ).toMutable().apply {
+                addInstructions(0, helperSmali)
+            }
+
+            mutableClass.methods.add(helperMethod)
+
+            mutableClass.methods
+                .filter { it.name == "startActivity" && it.parameterTypes.firstOrNull() == "Landroid/content/Intent;" }
+                .forEach { method ->
+                    method.addInstructions(
+                        0,
+                        "invoke-static {p0, p1}, $YT_SETTINGS_ACTIVITY->vortexFixIntent(Landroid/content/Context;Landroid/content/Intent;)V",
+                    )
+                }
+        }
+    }
+}
 
 @Suppress("unused")
 val customPackageNamePatch = resourcePatch(
@@ -12,6 +85,8 @@ val customPackageNamePatch = resourcePatch(
     description = "Forces any custom package name without the app.morphe prefix (ideal for Samsung Video brightness whitelist).",
     default = false,
 ) {
+    dependsOn(fixMorpheSettingsIntentPatch)
+
     val packageNameOption by stringOption(
         key = "packageName",
         default = "com.google.android.apps.youtube.kids",
