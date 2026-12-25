@@ -1,3 +1,9 @@
+## [1.0.0-dev.3](https://github.com/vortexnode/VortexPkg/compare/v1.0.0-dev.2...v1.0.0-dev.3) (2026-12-25)
+
+### 🐛 Bug Fixes
+
+* rewrite app.morphe.* settings intents at runtime in SettingsActivity ([5f5c76e](https://github.com/vortexnode/VortexPkg/commit/5f5c76e34bd2de206d9ecb29149aaf97150631df))
+
 ## [1.0.0-dev.2](https://github.com/vortexnode/VortexPkg/compare/v1.0.0-dev.1...v1.0.0-dev.2) (2026-12-25)
 
 ### 🐛 Bug Fixes
