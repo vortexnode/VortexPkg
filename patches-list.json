@@ -1,5 +1,38 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "0.0.0",
-  "patches": []
+  "version": "1.0.0-dev.1",
+  "patches": [
+    {
+      "name": "Custom package name",
+      "description": "Forces any custom package name without the app.morphe prefix (ideal for Samsung Video brightness whitelist).",
+      "default": false,
+      "category": null,
+      "compatiblePackages": null,
+      "options": [
+        {
+          "key": "packageName",
+          "title": "Package name",
+          "description": "Target package name (pick a preset or type any custom package name).",
+          "required": true,
+          "type": "kotlin.String",
+          "default": "com.google.android.apps.youtube.kids",
+          "values": {
+            "YouTube Kids": "com.google.android.apps.youtube.kids",
+            "Crunchyroll": "com.crunchyroll.crunchyroid",
+            "Netflix": "com.netflix.mediaclient",
+            "Prime Video": "com.amazon.avod.thirdpartyclient",
+            "MX Player": "com.mxtech.videoplayer.ad",
+            "MX Player Pro": "com.mxtech.videoplayer.pro",
+            "IMDb": "com.imdb.mobile",
+            "TikTok": "com.zhiliaoapp.musically",
+            "Hulu": "com.hulu.plus",
+            "Twitch": "tv.twitch.android.app",
+            "Vimeo": "com.vimeo.android.videoapp",
+            "VLC": "org.videolan.vlc",
+            "Google TV": "com.google.android.videos"
+          }
+        }
+      ]
+    }
+  ]
 }
