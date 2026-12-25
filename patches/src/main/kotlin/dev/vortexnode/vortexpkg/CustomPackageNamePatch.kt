@@ -41,9 +41,11 @@ val customPackageNamePatch = resourcePatch(
             "Invalid package name: '$targetPackage'"
         }
 
+        var currentPackage = ""
+
         document("AndroidManifest.xml").use { doc ->
             val manifest = doc.documentElement
-            val currentPackage = manifest.getAttribute("package").trim()
+            currentPackage = manifest.getAttribute("package").trim()
             if (currentPackage.isEmpty() || currentPackage == targetPackage) return@use
 
             val componentTags = listOf("activity", "activity-alias", "service", "receiver", "provider")
@@ -82,6 +84,28 @@ val customPackageNamePatch = resourcePatch(
                     val perm = el.getAttribute("android:name")
                     if (perm.startsWith("$currentPackage.")) {
                         el.setAttribute("android:name", perm.replaceFirst(currentPackage, targetPackage))
+                    }
+                }
+            }
+        }
+
+        if (currentPackage.isEmpty() || currentPackage == targetPackage) return@finalize
+
+        val resDir = get("res")
+        if (resDir.exists() && resDir.isDirectory) {
+            val xmlDirs = resDir.listFiles { f -> f.isDirectory && f.name.startsWith("xml") } ?: emptyArray()
+            for (dir in xmlDirs) {
+                val xmlFiles = dir.listFiles { f -> f.isFile && f.extension == "xml" } ?: continue
+                for (file in xmlFiles) {
+                    if (!file.readText().contains(currentPackage)) continue
+                    document("res/${dir.name}/${file.name}").use { doc ->
+                        val allNodes = doc.getElementsByTagName("*")
+                        for (i in 0 until allNodes.length) {
+                            val el = allNodes.item(i) as? Element ?: continue
+                            if (el.getAttribute("android:targetPackage") == currentPackage) {
+                                el.setAttribute("android:targetPackage", targetPackage)
+                            }
+                        }
                     }
                 }
             }
