@@ -10,15 +10,15 @@ plugins {
     alias(libs.plugins.animalsniffer)
 }
 
-group = "app.template"
+group = "dev.vortexnode.vortexpkg"
 
 patches {
     // TODO: Update this section with your project details.
     about {
-        name = "UserXYZ Patches"
-        description = "Patches for apps I like"
-        source = "git@github.com:UserXYZ/morphe-patches.git"
-        author = "Awesome dev"
+        name = "VortexPkg"
+        description = "Universal custom package name patch without forced prefixes"
+        source = "https://github.com/vortexnode/VortexPkg.git"
+        author = "Vortex"
         contact = "na"
         website = "na"
         license = "GPLv3"
