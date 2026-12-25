@@ -1,3 +1,9 @@
+## [1.0.0-dev.2](https://github.com/vortexnode/VortexPkg/compare/v1.0.0-dev.1...v1.0.0-dev.2) (2026-12-25)
+
+### 🐛 Bug Fixes
+
+* rewrite android:targetPackage in res/xml for Morphe settings and shortcuts ([555247b](https://github.com/vortexnode/VortexPkg/commit/555247b5aebb8d8b9aa9d2471104def577a696dc))
+
 ## 1.0.0-dev.1 (2026-12-25)
 
 ### ✨ New Features
